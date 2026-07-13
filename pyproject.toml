@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zipbench"
+version = "0.1.0"
+description = "Compression benchmarking toolkit: compare algorithms on any file set, get ratios and throughput"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Rafael Fuentes" }]
+keywords = ["compression", "benchmark", "zlib", "lzma", "deflate", "ratio", "throughput"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: System :: Archiving :: Compression",
+]
+
+[project.urls]
+Homepage = "https://github.com/falitroke/zipbench"
+Issues = "https://github.com/falitroke/zipbench/issues"
+
+[project.scripts]
+zipbench = "zipbench.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
