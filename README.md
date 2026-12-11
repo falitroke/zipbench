@@ -71,6 +71,23 @@ for row in result.summary():
   tokens and overlap-safe copy semantics. It exists so the benchmark has a
   codec you can read in ~60 lines.
 
+## Why this exists
+
+Backup and transfer sizing is a recurring argument in infrastructure work:
+how much does compression actually buy you on *your* data, at *your* speed?
+Published benchmarks rarely match real workloads, and most of them hide the
+code. This harness ships the codecs in the open — including two I wrote by
+hand so the results are reproducible without installing anything — so you can
+re-run it on your own corpora and trust the numbers.
+
+## About
+
+Maintained by Rafael Fuentes — infrastructure and security engineer with 21+
+years in critical systems.
+
+- Blog: https://falifuentes.com
+- LinkedIn: https://linkedin.com/in/rafaelfuente
+
 ## License
 
 MIT
