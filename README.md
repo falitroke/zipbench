@@ -1,5 +1,10 @@
 # ZipBench
 
+[![CI](https://github.com/falitroke/zipbench/actions/workflows/ci.yml/badge.svg)](https://github.com/falitroke/zipbench/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/zipbench)](https://pypi.org/project/zipbench/)
+[![Downloads](https://img.shields.io/pypi/dm/zipbench)](https://pypi.org/project/zipbench/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 **Compare compression algorithms on any file set — ratios, throughput and
 lossless verification, in one command.**
 
