@@ -80,6 +80,18 @@ code. This harness ships the codecs in the open — including two I wrote by
 hand so the results are reproducible without installing anything — so you can
 re-run it on your own corpora and trust the numbers.
 
+## Installation
+
+```bash
+pip install zipbench
+```
+
+Then benchmark a corpus:
+
+```bash
+zipbench run ./data
+```
+
 ## About
 
 Maintained by Rafael Fuentes — infrastructure and security engineer with 21+
