@@ -2,6 +2,9 @@
 
 import json
 
+import pytest
+
+from zipbench import __version__
 from zipbench.cli import main
 
 
@@ -56,3 +59,17 @@ def test_max_bytes(tmp_path, capsys):
     main([str(f), "--max-bytes", "500", "--json", str(out_json)])
     payload = json.loads(out_json.read_text(encoding="utf-8"))
     assert all(r["original_bytes"] == 500 for r in payload["files"])
+
+
+def test_cli_version(capsys):
+    with pytest.raises(SystemExit) as exc:
+        main(["--version"])
+    assert exc.value.code == 0
+    assert __version__ in capsys.readouterr().out
+
+
+def test_cli_help(capsys):
+    with pytest.raises(SystemExit) as exc:
+        main(["--help"])
+    assert exc.value.code == 0
+    assert "zipbench" in capsys.readouterr().out
