@@ -30,8 +30,9 @@ rle                 12     412,331      301,940    0.732      540.2     980.7
   compared byte-for-byte before being counted.
 - **Zero required dependencies** — stdlib codecs plus two from-scratch
   implementations (RLE and LZ77) so the benchmark always runs.
-- **Optional codecs auto-detected** — `pip install zstandard brotli` and
-  they join the comparison automatically.
+- **Optional codecs auto-detected** — on Python 3.14+ the stdlib
+  `compression.zstd` joins the comparison automatically; `pip install
+  zstandard brotli` adds those too.
 - **Scriptable output** — `--json` for full per-file results, table output
   for humans.
 

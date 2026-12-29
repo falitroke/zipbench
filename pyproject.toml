@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zipbench"
-version = "0.1.0"
+version = "0.2.0"
 description = "Compression benchmarking toolkit: compare algorithms on any file set, get ratios and throughput"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -28,6 +28,7 @@ zipbench = "zipbench.cli:main"
 
 [project.optional-dependencies]
 dev = ["pytest>=7"]
+zstd = ["zstandard>=0.22"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
