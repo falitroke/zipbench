@@ -85,17 +85,35 @@ code. This harness ships the codecs in the open — including two I wrote by
 hand so the results are reproducible without installing anything — so you can
 re-run it on your own corpora and trust the numbers.
 
-## Installation
+## Walkthrough: Comparing codecs on a real directory
 
-```bash
-pip install zipbench
-```
+Here is an end-to-end example benchmarking ZipBench's own `src/` Python files:
 
-Then benchmark a corpus:
+1. **Run all available codecs on a directory:**
 
-```bash
-zipbench run ./data
-```
+   ```bash
+   zipbench ./src
+   ```
+
+   ```text
+   algorithm      files    original  compressed    ratio     cMB/s     dMB/s
+   -------------------------------------------------------------------------
+   zlib-9             5      14,582       4,807    0.330      18.5     136.6
+   bz2-9              5      14,582       5,076    0.348       4.8      19.3
+   lzma-9e            5      14,582       5,196    0.356       0.2       1.2
+   lz77-mini          5      14,582       7,775    0.533       0.0       5.7
+   rle                5      14,582      33,418    2.292       1.6       2.5
+   ```
+
+   Notice how `zlib-9` gives the smallest output (`0.330` ratio) with fast decompression on small source files, while `rle` actually expands prose/code (`2.292` ratio). Every entry is decompressed and checked byte-for-byte before its throughput is recorded.
+
+2. **Narrow the comparison and export per-file JSON metrics:**
+
+   ```bash
+   zipbench ./src -a zlib-9 -a lzma-9e -a rle --json results.json
+   ```
+
+   Each entry in `results.json` records `path`, `algorithm`, `original_bytes`, `compressed_bytes`, `ratio`, `compress_mb_s`, `decompress_mb_s`, and `verified`. Add `--max-bytes 1048576` when sampling very large files before running a full benchmark.
 
 ## About
 
