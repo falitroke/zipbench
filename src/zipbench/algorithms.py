@@ -5,8 +5,9 @@ interface. Adapters cover the standard library codecs plus two hand-written
 implementations (RLE and LZ77-style) so results are comparable even on
 minimal Python installs.
 
-Optional third-party codecs (zstd, brotli) are auto-detected when installed
-and skipped otherwise.
+Optional stdlib ``compression.zstd`` (Python 3.14+) and third-party codecs
+(``zstandard``, ``brotli``) are auto-detected when available and skipped
+otherwise.
 """
 
 from __future__ import annotations
@@ -15,14 +16,19 @@ import bz2
 import lzma
 import zlib
 from dataclasses import dataclass
-from typing import Callable, Dict, List, Optional
+from typing import Callable, Dict, List, Optional, Tuple
 
-try:  # optional
+try:  # stdlib in Python 3.14+
+    from compression import zstd as _stdlib_zstd  # type: ignore
+except ImportError:  # pragma: no cover
+    _stdlib_zstd = None
+
+try:  # optional third-party
     import zstandard as _zstd  # type: ignore
 except ImportError:  # pragma: no cover
     _zstd = None
 
-try:  # optional
+try:  # optional third-party
     import brotli as _brotli  # type: ignore
 except ImportError:  # pragma: no cover
     _brotli = None
@@ -200,10 +206,31 @@ CUSTOM_ALGORITHMS = (
 
 # ----------------------------------------------------------------- optional
 
+_ZSTD_SKIP_REASON = (
+    "requires Python 3.14+ (compression.zstd) or optional package zstandard"
+)
+
+
+def _stdlib_zstd_compress(data: bytes) -> bytes:
+    return _stdlib_zstd.compress(data, level=3)
+
+
+def _stdlib_zstd_decompress(data: bytes) -> bytes:
+    return _stdlib_zstd.decompress(data)
+
 
 def _optional_algorithms() -> List[Algorithm]:
     algos: List[Algorithm] = []
-    if _zstd is not None:
+    if _stdlib_zstd is not None:
+        algos.append(
+            Algorithm(
+                "zstd-3",
+                "lossless-stdlib",
+                _stdlib_zstd_compress,
+                _stdlib_zstd_decompress,
+            )
+        )
+    elif _zstd is not None:
         algos.append(
             Algorithm(
                 "zstd-3",
@@ -224,6 +251,14 @@ def _optional_algorithms() -> List[Algorithm]:
     return algos
 
 
+def skipped_algorithms() -> List[Tuple[str, str]]:
+    """Optional codecs that are unavailable in the current Python environment."""
+    skipped: List[Tuple[str, str]] = []
+    if _stdlib_zstd is None and _zstd is None:
+        skipped.append(("zstd-3", _ZSTD_SKIP_REASON))
+    return skipped
+
+
 def all_algorithms() -> List[Algorithm]:
     """Every available algorithm, sorted deterministically."""
     return [*STDLIB_ALGORITHMS, *CUSTOM_ALGORITHMS, *_optional_algorithms()]
@@ -233,4 +268,8 @@ def get_algorithm(name: str) -> Algorithm:
     for algo in all_algorithms():
         if algo.name == name:
             return algo
-    raise KeyError(f"unknown algorithm {name!r}; available: {[a.name for a in all_algorithms()]}")
+    reasons = dict(skipped_algorithms())
+    detail = f" ({reasons[name]})" if name in reasons else ""
+    raise KeyError(
+        f"unknown algorithm {name!r}{detail}; available: {[a.name for a in all_algorithms()]}"
+    )

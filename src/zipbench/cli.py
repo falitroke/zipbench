@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import List, Optional
 
 from . import __version__
-from .algorithms import all_algorithms
+from .algorithms import all_algorithms, skipped_algorithms
 from .benchmark import run_benchmark
 
 
@@ -73,20 +73,33 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 2
 
     algorithms = None
+    skipped = []
+    skipped_map = dict(skipped_algorithms())
     if args.algorithms:
         available = {a.name: a for a in all_algorithms()}
         algorithms = []
         for name in args.algorithms:
             if name not in available:
+                detail = f" ({skipped_map[name]})" if name in skipped_map else ""
                 print(
-                    f"zipbench: unknown algorithm {name!r}; "
+                    f"zipbench: unknown algorithm {name!r}{detail}; "
                     f"available: {', '.join(sorted(available))}",
                     file=sys.stderr,
                 )
                 return 2
             algorithms.append(available[name])
+    else:
+        skipped = [
+            {"algorithm": name, "reason": reason}
+            for name, reason in skipped_algorithms()
+        ]
 
-    result = run_benchmark(files, algorithms=algorithms, max_bytes=args.max_bytes)
+    result = run_benchmark(
+        files,
+        algorithms=algorithms,
+        max_bytes=args.max_bytes,
+        skipped=skipped,
+    )
     summary = result.summary()
 
     header = f"{'algorithm':<14}{'files':>6}{'original':>12}{'compressed':>12}{'ratio':>9}{'cMB/s':>10}{'dMB/s':>10}"
@@ -102,6 +115,9 @@ def main(argv: Optional[List[str]] = None) -> int:
             f"{row['avg_compress_mb_s']:>10.1f}"
             f"{row['avg_decompress_mb_s']:>10.1f}"
         )
+
+    for entry in result.skipped:
+        print(f"note: skipped {entry['algorithm']} ({entry['reason']})")
 
     if args.json:
         Path(args.json).write_text(result.to_json(), encoding="utf-8")

@@ -61,6 +61,40 @@ def test_max_bytes(tmp_path, capsys):
     assert all(r["original_bytes"] == 500 for r in payload["files"])
 
 
+def test_cli_reports_skipped_zstd_when_unavailable(tmp_path, capsys, monkeypatch):
+    import zipbench.algorithms as algos_mod
+
+    monkeypatch.setattr(algos_mod, "_stdlib_zstd", None)
+    monkeypatch.setattr(algos_mod, "_zstd", None)
+
+    f = tmp_path / "data.bin"
+    f.write_bytes(b"zstd skip check " * 100)
+    out_json = tmp_path / "out.json"
+    assert main([str(f), "--json", str(out_json)]) == 0
+    out = capsys.readouterr().out
+    assert "note: skipped zstd-3" in out
+    assert "compression.zstd" in out
+
+    payload = json.loads(out_json.read_text(encoding="utf-8"))
+    assert payload["skipped"]
+    assert payload["skipped"][0]["algorithm"] == "zstd-3"
+
+
+def test_cli_explicit_unavailable_zstd_explains_reason(tmp_path, capsys, monkeypatch):
+    import zipbench.algorithms as algos_mod
+
+    monkeypatch.setattr(algos_mod, "_stdlib_zstd", None)
+    monkeypatch.setattr(algos_mod, "_zstd", None)
+
+    f = tmp_path / "a.txt"
+    f.write_bytes(b"x" * 100)
+    code = main([str(f), "-a", "zstd-3"])
+    assert code == 2
+    err = capsys.readouterr().err
+    assert "unknown algorithm 'zstd-3'" in err
+    assert "compression.zstd" in err
+
+
 def test_cli_version(capsys):
     with pytest.raises(SystemExit) as exc:
         main(["--version"])
