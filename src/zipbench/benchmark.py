@@ -26,6 +26,7 @@ class FileResult:
 @dataclass(frozen=True)
 class BenchmarkResult:
     results: List[FileResult] = field(default_factory=list)
+    skipped: List[dict] = field(default_factory=list)
 
     def by_algorithm(self) -> dict:
         grouped = {}
@@ -62,6 +63,7 @@ class BenchmarkResult:
                     r.__dict__ for r in sorted(self.results, key=lambda r: (r.path, r.ratio))
                 ],
                 "summary": self.summary(),
+                "skipped": list(self.skipped),
             },
             indent=2,
         )
@@ -115,6 +117,7 @@ def run_benchmark(
     paths: Sequence[str],
     algorithms: Optional[Sequence[Algorithm]] = None,
     max_bytes: Optional[int] = None,
+    skipped: Optional[Sequence[dict]] = None,
 ) -> BenchmarkResult:
     """Benchmark a list of file paths; raises on missing files."""
     all_results: List[FileResult] = []
@@ -124,4 +127,4 @@ def run_benchmark(
             raise FileNotFoundError(path)
         data = p.read_bytes()
         all_results.extend(benchmark_file(data, str(p), algorithms, max_bytes))
-    return BenchmarkResult(results=all_results)
+    return BenchmarkResult(results=all_results, skipped=list(skipped or []))
